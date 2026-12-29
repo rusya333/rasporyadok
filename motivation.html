@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="theme-color" content="#111111">
+
+<title>Дисциплина</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at 50% -10%,
+            #ffffff 0,
+            #eeeeF2 45%,
+            #dedee3 100%
+        );
+
+    color: #111;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "Segoe UI",
+        sans-serif;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding:
+        25px
+        20px
+        calc(30px + env(safe-area-inset-bottom));
+}
+
+.app {
+
+    width: 100%;
+    max-width: 650px;
+
+    text-align: center;
+}
+
+.top {
+
+    position: absolute;
+
+    top:
+        calc(20px + env(safe-area-inset-top));
+
+    left: 20px;
+    right: 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back {
+
+    border: 0;
+
+    background: rgba(255,255,255,.8);
+
+    border-radius: 14px;
+
+    padding: 10px 14px;
+
+    font-weight: 700;
+
+    color: #111;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 4px 15px rgba(0,0,0,.06);
+}
+
+.mode {
+
+    font-size: 12px;
+
+    color: #8e8e93;
+
+    font-weight: 700;
+}
+
+.label {
+
+    font-size: 13px;
+
+    color: #8e8e93;
+
+    margin-bottom: 20px;
+}
+
+.phrase {
+
+    font-size:
+        clamp(42px, 11vw, 88px);
+
+    line-height: .95;
+
+    font-weight: 950;
+
+    letter-spacing: -4px;
+
+    text-transform: uppercase;
+
+    animation: appear .35s ease;
+}
+
+.sub {
+
+    margin-top: 24px;
+
+    font-size: 15px;
+
+    color: #8e8e93;
+
+    min-height: 22px;
+}
+
+.buttons {
+
+    display: flex;
+
+    gap: 9px;
+
+    margin-top: 40px;
+}
+
+button {
+
+    flex: 1;
+
+    border: 0;
+
+    border-radius: 16px;
+
+    padding: 15px;
+
+    font-size: 14px;
+
+    font-weight: 750;
+
+    background: #e5e5ea;
+
+    color: #111;
+}
+
+button.primary {
+
+    background: #111;
+
+    color: white;
+}
+
+button:active {
+
+    transform: scale(.96);
+}
+
+.notification {
+
+    position: fixed;
+
+    top:
+        calc(20px + env(safe-area-inset-top));
+
+    left: 15px;
+    right: 15px;
+
+    max-width: 500px;
+
+    margin: auto;
+
+    background: #111;
+
+    color: white;
+
+    border-radius: 22px;
+
+    padding: 17px 19px;
+
+    text-align: left;
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.25);
+
+    transform:
+        translateY(-150px);
+
+    opacity: 0;
+
+    transition:
+        transform .35s ease,
+        opacity .35s ease;
+
+    z-index: 20;
+}
+
+.notification.show {
+
+    transform:
+        translateY(0);
+
+    opacity: 1;
+}
+
+.notification-title {
+
+    font-size: 12px;
+
+    opacity: .55;
+
+    margin-bottom: 5px;
+}
+
+.notification-text {
+
+    font-size: 19px;
+
+    font-weight: 850;
+}
+
+@keyframes appear {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(12px)
+            scale(.98);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="top">
+
+    <a
+        class="back"
+        href="index.html">
+
+        ← Назад
+
+    </a>
+
+    <div class="mode">
+        DISCIPLINE MODE
+    </div>
+
+</div>
+
+
+<div class="app">
+
+    <div class="label">
+        ТЕКУЩАЯ УСТАНОВКА
+    </div>
+
+    <div
+        class="phrase"
+        id="phrase">
+
+        УЧИСЬ.
+
+    </div>
+
+    <div
+        class="sub"
+        id="sub">
+
+        Сначала дело. Потом отдых.
+
+    </div>
+
+
+    <div class="buttons">
+
+        <button
+            onclick="newPhrase()">
+
+            Следующая
+
+        </button>
+
+        <button
+            class="primary"
+            onclick="enableNotifications()">
+
+            🔔 Уведомления
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div
+    class="notification"
+    id="notification">
+
+    <div class="notification-title">
+        ДИСЦИПЛИНА
+    </div>
+
+    <div
+        class="notification-text"
+        id="notificationText">
+
+        УЧИСЬ.
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+const phrases = [
+
+    ["УЧИСЬ.", "Сначала дело. Потом отдых."],
+
+    ["РАБОТАЙ.", "Не жди подходящего момента."],
+
+    ["ДЕЛАЙ.", "Меньше думай — больше действуй."],
+
+    ["НАЧНИ.", "Первый шаг уже работа."],
+
+    ["ДОДЕЛАЙ.", "Не оставляй начатое."],
+
+    ["СОБЕРИСЬ.", "Твоя задача сейчас — одна."],
+
+    ["НЕ ОТВЛЕКАЙСЯ.", "Телефон подождёт."],
+
+    ["СОСРЕДОТОЧЬСЯ.", "Убери всё лишнее."],
+
+    ["ПРОДОЛЖАЙ.", "Ещё немного."],
+
+    ["ПОВТОРИ.", "Знания требуют практики."],
+
+    ["ХВАТИТ ОТКЛАДЫВАТЬ.", "Начни прямо сейчас."],
+
+    ["ДЕЛАЙ СЕЙЧАС.", "Потом будет поздно."],
+
+    ["СНАЧАЛА ДЕЛО.", "Потом всё остальное."],
+
+    ["ТЕЛЕФОН ПОДОЖДЁТ.", "Учёба сейчас важнее."],
+
+    ["НЕ ИЩИ ОПРАВДАНИЙ.", "Просто сделай."],
+
+    ["ВРЕМЯ ИДЁТ.", "Используй его."],
+
+    ["ЗАКОНЧИ НАЧАТОЕ.", "Не бросай на полпути."],
+
+    ["ЕЩЁ ОДНУ.", "Одно задание. Потом следующее."],
+
+    ["ДЕРЖИ ТЕМП.", "Не сбавляй."],
+
+    ["НЕ ЖДИ МОТИВАЦИИ.", "Начинай без неё."],
+
+    ["ПРОСТО НАЧНИ.", "Желание придёт позже."],
+
+    ["МЕНЬШЕ ОТВЛЕЧЕНИЙ.", "Больше результата."],
+
+    ["БОЛЬШЕ РАБОТЫ.", "Меньше прокрастинации."],
+
+    ["ОТКРОЙ УЧЕБНИК.", "Начни с первого задания."],
+
+    ["СЯДЬ И НАЧНИ.", "Не усложняй."],
+
+    ["РЕШИ ЕЩЁ ОДНУ.", "Ты уже в процессе."],
+
+    ["ПОВТОРИ ТЕМУ.", "Закрепи знания."],
+
+    ["УБЕРИ ТЕЛЕФОН.", "На 30 минут."],
+
+    ["ПОРА РАБОТАТЬ.", "Начинаем."],
+
+    ["ПОРА ОТДОХНУТЬ.", "Ты заслужила паузу."],
+
+    ["ПОРА ЗАКАНЧИВАТЬ.", "Собери всё до конца."],
+
+    ["ПОРА СПАТЬ.", "Завтра тоже нужен мозг."],
+
+    ["ДИСЦИПЛИНА.", "Настроение не решает за тебя."],
+
+    ["ОДИН ШАГ.", "Потом следующий."],
+
+    ["НЕ ОСТАНАВЛИВАЙСЯ.", "Пока задача не закончена."],
+
+    ["СДЕЛАНО.", "Лучше, чем идеально отложено."],
+
+    ["РАБОТАЙ ТИХО.", "Результат покажет всё."],
+
+    ["БУДЬ ПОСЛЕДОВАТЕЛЬНОЙ.", "Каждый день имеет значение."],
+
+    ["СЕГОДНЯ.", "Не завтра."],
+
+    ["СЕЙЧАС.", "Не через час."]
+
+];
+
+
+let currentIndex = 0;
+
+
+function newPhrase() {
+
+    let next;
+
+    do {
+
+        next =
+            Math.floor(
+                Math.random() *
+                phrases.length
+            );
+
+    } while (
+        next === currentIndex &&
+        phrases.length > 1
+    );
+
+    currentIndex = next;
+
+    const phrase =
+        document.getElementById("phrase");
+
+    const sub =
+        document.getElementById("sub");
+
+    phrase.style.animation = "none";
+
+    void phrase.offsetWidth;
+
+    phrase.style.animation =
+        "appear .35s ease";
+
+    phrase.textContent =
+        phrases[next][0];
+
+    sub.textContent =
+        phrases[next][1];
+
+}
+
+
+function showNotification(text) {
+
+    const notification =
+        document.getElementById(
+            "notification"
+        );
+
+    document.getElementById(
+        "notificationText"
+    ).textContent = text;
+
+    notification.classList.add("show");
+
+    setTimeout(() => {
+
+        notification.classList.remove(
+            "show"
+        );
+
+    }, 5000);
+
+}
+
+
+async function enableNotifications() {
+
+    if (!("Notification" in window)) {
+
+        alert(
+            "Этот браузер не поддерживает уведомления."
+        );
+
+        return;
+
+    }
+
+    const permission =
+        await Notification.requestPermission();
+
+    if (permission !== "granted") {
+
+        alert(
+            "Уведомления не разрешены."
+        );
+
+        return;
+
+    }
+
+    new Notification(
+        "ДИСЦИПЛИНА",
+        {
+            body:
+                "Уведомления включены. Работай.",
+            icon:
+                "icon-192.png"
+        }
+    );
+
+    localStorage.setItem(
+        "notificationsEnabled",
+        "true"
+    );
+
+}
+
+
+/*
+    Небольшие напоминания,
+    пока страница открыта.
+*/
+
+function randomReminder() {
+
+    const item =
+        phrases[
+            Math.floor(
+                Math.random() *
+                phrases.length
+            )
+        ];
+
+    showNotification(
+        item[0]
+    );
+
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+
+        new Notification(
+            item[0],
+            {
+                body: item[1]
+            }
+        );
+
+    }
+
+}
+
+
+/*
+    Первое напоминание
+    через 10 минут после открытия.
+*/
+
+setTimeout(
+    randomReminder,
+    10 * 60 * 1000
+);
+
+
+/*
+    Потом примерно раз в час.
+*/
+
+setInterval(
+    randomReminder,
+    60 * 60 * 1000
+);
+
+
+</script>
+
+</body>
+</html>
